@@ -1,146 +1,51 @@
-# LaunchTab - Your AI-Powered Browser Start Page
+# LaunchTab
 
-Language: English | [বাংলা দেখুন](README.bn.md)
+Language: English | [বাংলা](README.bn.md)
 
-**LaunchTab** is a free, open-source, AI-powered new tab dashboard for your browser. Transform your start page into a productivity powerhouse with shortcuts, AI agents, notes, and beautiful customization.
+A calm new tab page: search, shortcuts, a clock and notes. Free and open source (MIT).
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Next.js](https://img.shields.io/badge/Next.js-16-black)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19-blue)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue)](https://www.typescriptlang.org/)
+## Install for Dia on a Mac
 
-## ✨ What Makes LaunchTab Special
+Run this in Terminal, then press `Cmd+T` in Dia. No admin password is needed.
 
-LaunchTab replaces your browser's boring new tab page with a fully customizable productivity dashboard:
+```bash
+curl -fsSL https://raw.githubusercontent.com/Mosp-TM/launchtab_extentsion/main/dia/install.sh | bash
+```
 
-- 🎯 **Customizable home screen** with drag-drop shortcuts
-- 🤖 **AI sidebar** with configurable agents for different tasks
-- 📝 **Built-in notepad** with sticky reminders
-- 🎨 **Dynamic wallpapers** and themes (light/dark/system)
-- ⚡ **Quick search** with history and multiple engines
-- 💾 **100% local storage** - your data stays private
-- 🔑 **Free & open source** - MIT licensed
+Run it again to update. To remove it:
 
-## All Features
+```bash
+curl -fsSL https://raw.githubusercontent.com/Mosp-TM/launchtab_extentsion/main/dia/install.sh | bash -s uninstall
+```
 
-### 1) Home and Shortcut Management
+It needs a Mac with Apple silicon and macOS 14 or newer. Dia does not let extensions change the new tab page, so a small helper runs in the background, takes `Cmd+T` only while Dia is in front, and serves the page at `http://127.0.0.1:47823`. Dia's `+` button still opens Dia's own page.
 
-- Create, edit, and remove shortcut cards
-- Drag and drop to reorder shortcuts
-- Track visit count for each shortcut
-- Auto-order mode to prioritize frequently used sites
-- Optional open-in-new-window behavior
-- Keyboard shortcut mapping per shortcut
+## Use in Chrome
 
-### 2) Visual and Layout Customization
+```bash
+bun install && bun run build
+```
 
-- Theme controls (light, dark, system)
-- Clock visibility, style, position, and formatting options
-- Clock color and glow customization
-- Shortcut card size and radius adjustments
-- Background image/video support
-- Dynamic wallpaper mode for fresh visuals
-- Layout presets for default, compact, and focus use-cases
+Open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and select `dist-extension`. Signing in is not available in this version.
 
-### 3) Search Experience
+## What it does
 
-- Unified quick search modal
-- Multiple search engine options
-- Search history support for faster repeat actions
+- Shortcuts you can add, edit, reorder and open with keys
+- Search with Google, DuckDuckGo, Bing or Brave, with suggestions
+- Notes with alarms: rest the mouse at the right edge
+- A new wallpaper every day, or your own picture
+- Five clock styles, light and dark themes, English and Bangla
+- Optional sign-in with AbabilX: your shortcuts in every browser where you sign in
 
-### 4) Notepad System
+Without signing in, everything stays in your browser. See the [privacy policy](privacy-policy.md).
 
-- Persistent note storage
-- Quick search inside notes
-- Copy note content easily
-- Sticky alarm utilities for reminders
+## Development
 
-### 5) Left Sidebar AI Assistant
+```bash
+bun test            # unit tests
+bun run lint        # ESLint
+dia/build.sh        # builds launchtab-dia.zip (needs Xcode tools)
+bash dia/install.sh ./launchtab-dia.zip && bash dia/test.sh
+```
 
-- Side panel chat experience integrated into the homepage
-- Provider setup and profile controls
-- Streamed AI responses for better reading flow
-- Markdown-friendly AI message rendering
-- One-click copy for AI replies
-- Save AI reply directly as a note
-
-### 6) Left Sidebar Agents (New)
-
-- Create saved Agent profiles from the sidebar
-- Per-agent provider selection
-- Per-agent API key
-- Per-agent model
-- Per-agent rules
-- Per-agent language behavior
-- Per-agent tone/behavior preset
-- Switch agents instantly from Agent menu
-- Active agent indicator in header
-- Leave Agent mode and return to your general AI setup
-- Agent profiles persist after refresh
-
-## Life-Saving Features
-
-These are the features most users end up relying on every day.
-
-### Fast Recovery and Control
-
-- Reset options to recover from broken configuration states
-- Clear chat quickly when switching context
-- Leave Agent mode instantly and fall back to baseline setup
-
-### Time-Saving Workflow Boosters
-
-- Keyboard shortcuts for rapid navigation
-- Auto-order shortcuts so high-frequency links stay on top
-- Save AI answers directly to notes instead of copy-paste juggling
-- Reuse Agent profiles instead of re-entering prompt/rule setup each time
-
-### Focus and Context Management
-
-- Layout presets for low-distraction mode
-- Optional message-history toggle for cleaner or richer AI context
-- Rules/language/behavior controls to keep AI outputs consistent
-
-## Feature Walkthrough
-
-### Daily Setup in 1 Minute
-
-1. Add your top shortcuts
-2. Tune layout and visuals
-3. Open AI sidebar and configure provider
-4. Create 1-2 Agents for repeated tasks
-5. Start work from one screen
-
-### Recommended Agent Workflow
-
-1. Create an Agent for coding help
-2. Create another Agent for writing/research
-3. Switch by task instead of rewriting instructions
-4. Save useful AI outputs to Notepad
-
-## 🔗 Links
-
-- 🌐 **Live Demo**: Try it as your new tab page
-- 📖 **Documentation**: [README.md](README.md)
-- 🌍 **Bangla README**: [README.bn.md](README.bn.md)
-- 🔒 **Privacy Policy**: [privacy-policy.md](privacy-policy.md)
-- 🐛 **Report Issues**: GitHub Issues
-- 💡 **Feature Requests**: GitHub Discussions
-
-## Contributing
-
-Contributions are welcome.
-
-1. Fork the repository
-2. Create a feature branch
-3. Commit your updates clearly
-4. Open a pull request with screenshots for UI changes
-
-## 📄 License
-
-MIT License - see [LICENSE](LICENSE) for details.
-
----
-
-<p align="center">Made with ❤️ for productivity enthusiasts</p>
-# launchtab_extentsion
+A release is `launchtab-dia.zip` attached to a GitHub release; the install command takes the latest one.

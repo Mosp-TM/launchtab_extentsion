@@ -23,9 +23,3 @@ bun run dev
 ```
 
 Reload the extension in `chrome://extensions` after changes.
-
-## Features (local-only)
-
-- Shortcuts, notes, themes, wallpapers, clock
-- AI sidebar via your own OpenRouter/DeepSeek API keys (stored locally)
-- No backend server required

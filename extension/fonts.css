@@ -1,3 +1,39 @@
+/* Clock fonts ship with the page, so nothing waits for the network. */
+@font-face {
+  font-family: "Fredoka";
+  font-weight: 700;
+  font-display: block;
+  src: url("/fonts/fredoka.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Orbitron";
+  font-weight: 700;
+  font-display: block;
+  src: url("/fonts/orbitron.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Righteous";
+  font-weight: 400;
+  font-display: block;
+  src: url("/fonts/righteous.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Share Tech Mono";
+  font-weight: 400;
+  font-display: block;
+  src: url("/fonts/share-tech-mono.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "VT323";
+  font-weight: 400;
+  font-display: block;
+  src: url("/fonts/vt323.woff2") format("woff2");
+}
+
 :root {
   --font-share-tech-mono: "Share Tech Mono", monospace;
   --font-fredoka: "Fredoka", sans-serif;

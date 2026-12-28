@@ -1,135 +1,37 @@
 # Privacy Policy for LaunchTab
 
-**Last Updated: April 20, 2026**
+**Last Updated: December 28, 2026**
 
-**Repository**: https://github.com/mozaddedalfeshani/Launch-Tab
+**Repository**: https://github.com/Mosp-TM/launchtab_extentsion
 
----
+LaunchTab is a free, open-source new tab page. It works without an account and has no analytics. Only if you sign in with an AbabilX account, your shortcuts are sent to AbabilX.
 
-## Overview
+## What stays on your device
 
-**LaunchTab** is a free, open-source browser new tab dashboard. We are committed to protecting your privacy. This Privacy Policy explains how we handle data when you use LaunchTab.
+Your shortcuts, notes, recent searches, settings and uploaded wallpapers are stored only in your browser (local storage and IndexedDB). We cannot see them. Clearing the site or extension data deletes them.
 
----
+## What is sent to other services
 
-## 1. Our Core Privacy Principle
+| When                                   | What is sent                       | To                                                           |
+| -------------------------------------- | ---------------------------------- | ------------------------------------------------------------ |
+| You type two or more letters in search | The typed text, to get suggestions | The search engine you chose: Google, DuckDuckGo, Bing, Brave |
+| You run a search                       | The search text                    | The search engine you chose                                  |
+| You are signed in with AbabilX         | Your shortcuts                     | AbabilX (api.ababilx.com)                                    |
+| Shortcut icons are shown               | The domain of each shortcut        | Google's favicon service                                     |
 
-**Your data stays on your device.**
+Like any web request, these include your IP address. We do not sell or share data, and we do not use it for advertising.
 
-LaunchTab is designed with privacy-first architecture. Almost all your data is stored locally in your browser.
+## If you sign in with AbabilX
 
----
+Signing in is optional. It keeps your shortcuts (title, address, keys and order) in your AbabilX account, so they are there in every browser where you sign in. AbabilX can read them. LaunchTab sees your name, username and picture. Your notes, history, settings and wallpapers are never sent.
 
-## 2. What Data We Store
+Signing out leaves the shortcuts in the account and in this browser. To delete them from the account, remove them while you are signed in, or delete your AbabilX account.
 
-### 2.1 Local Storage (Your Browser Only)
+## Permissions
 
-The following data is stored **exclusively** in your browser's local storage and IndexedDB:
+The extension may contact only the four search engines above, to get search suggestions.
 
-- **Shortcuts** - Your custom website shortcuts and their settings
-- **Notepad Content** - All notes you create
-- **AI Agent Profiles** - Your AI agent configurations (API keys, rules, etc.)
-- **App Settings** - Theme preferences, clock settings, layout options
-- **Background Images** - Custom wallpapers you upload (stored in IndexedDB)
-- **Search History** - Your recent searches (if enabled)
+## Contact
 
-**This data never leaves your device** and we have no access to it.
-
-### 2.2 AI Provider API Keys
-
-- Your AI provider API keys (OpenAI, DeepSeek, Google, etc.) are stored **only** in your browser's local storage
-- These keys are **never** sent to our servers
-- API calls go directly from your browser to the AI provider's servers
-
----
-
-## 3. Optional Analytics
-
-### 3.1 Anonymous Visit Counting
-
-We collect minimal, anonymous analytics:
-
-- **Site visit counter** - A simple count of how many times the app has been loaded (no personal data)
-- **Optional feature usage** - Completely anonymous metrics to understand which features are popular
-
-### 3.2 What We DON'T Collect
-
-- No personal identifiers
-- No IP addresses stored with user data
-- No browsing history outside the app
-- No AI conversation content
-- No API keys
-- No notes or shortcuts
-
----
-
-## 4. Third-Party Services
-
-When you use AI features, your data flows directly to:
-
-| Provider  | Data Sent          | Privacy Policy                      |
-| --------- | ------------------ | ----------------------------------- |
-| OpenAI    | Your messages only | https://openai.com/privacy          |
-| DeepSeek  | Your messages only | https://www.deepseek.com/privacy    |
-| Google AI | Your messages only | https://policies.google.com/privacy |
-| Anthropic | Your messages only | https://www.anthropic.com/privacy   |
-
-**Important**: Your messages are sent directly from your browser to these providers. We do not intercept or store them.
-
----
-
-## 5. Data Security
-
-### 5.1 Local Security
-
-- All local data is subject to your browser's security model
-- We recommend using a modern, updated browser
-- Data persists until you clear browser storage
-
-### 5.2 Export/Import
-
-- You can export your profile as a JSON file
-- Keep exported files secure as they contain your settings and API keys
-
----
-
-## 6. Your Rights
-
-You have complete control over your data:
-
-- **Export**: Download all your data anytime via Settings
-- **Delete**: Clear browser storage to remove all data
-- **Control**: All settings are managed by you locally
-
----
-
-## 7. Changes to This Policy
-
-We may update this Privacy Policy as features evolve. Changes will be posted in this repository.
-
----
-
-## 8. Contact
-
-For privacy questions or concerns:
-
-- **GitHub Issues**: https://github.com/mozaddedalfeshani/Launch-Tab/issues
-- **Email**: imurad2020@gmail.com
-
----
-
-## Summary
-
-| Aspect                   | Details                            |
-| ------------------------ | ---------------------------------- |
-| Personal Data Collection | None (local storage only)          |
-| Data Sharing             | None                               |
-| AI Conversations         | Direct to provider, not through us |
-| Account Required         | No                                 |
-| Open Source              | Yes (MIT License)                  |
-
----
-
-**LaunchTab - Privacy-first productivity** �
-
-_This privacy policy reflects our commitment to keeping your data yours._
+- GitHub Issues: https://github.com/Mosp-TM/launchtab_extentsion/issues
+- Email: imurad2020@gmail.com

@@ -1,9 +1,7 @@
 import type {
   ClockPosition,
   ClockStyle,
-  LayoutPreset,
   SearchEngine,
-  TabsPosition,
   Theme,
 } from "@/store/settingsStore";
 import type { Language } from "@/constants/languages";
@@ -23,16 +21,10 @@ export interface ShareProfileSettings {
   autoOrderTabs: boolean;
   showClock: boolean;
   showRightSidebar: boolean;
-  enableLeftSidebarHover: boolean;
-  tabsPosition: TabsPosition;
-  cardSize: number;
-  cardRadius: number;
   clockColor: string;
-  showClockGlow: boolean;
   clockFormat: "12h" | "24h";
   showSeconds: boolean;
   searchEngine: SearchEngine;
-  layoutPreset: LayoutPreset;
   clockPosition: ClockPosition;
   clockStyle: ClockStyle;
   isDynamicWallpaper: boolean;
@@ -46,25 +38,16 @@ export interface ShareProfileV1 {
   settings: ShareProfileSettings;
 }
 
-export const DEFAULT_CARD_SIZE = 3.5;
-export const LEGACY_DEFAULT_CARD_SIZE = 5;
-
 export const SHARE_SETTINGS_DEFAULTS: ShareProfileSettings = {
   theme: "system",
   language: "bn",
   autoOrderTabs: false,
   showClock: true,
   showRightSidebar: true,
-  enableLeftSidebarHover: false,
-  tabsPosition: "center",
-  cardSize: DEFAULT_CARD_SIZE,
-  cardRadius: 0.5,
   clockColor: "#ffffff",
-  showClockGlow: false,
   clockFormat: "12h",
   showSeconds: false,
   searchEngine: "google",
-  layoutPreset: "default",
   clockPosition: "top-right",
   clockStyle: "modern",
   isDynamicWallpaper: true,
@@ -73,14 +56,12 @@ export const SHARE_SETTINGS_DEFAULTS: ShareProfileSettings = {
 
 const THEME_VALUES: Theme[] = ["light", "dark", "system"];
 const LANGUAGE_VALUES: Language[] = ["en", "bn"];
-const TABS_POSITION_VALUES: TabsPosition[] = ["top", "center"];
 const SEARCH_ENGINE_VALUES: SearchEngine[] = [
   "google",
   "duckduckgo",
   "bing",
   "brave",
 ];
-const LAYOUT_VALUES: LayoutPreset[] = ["default", "compact", "focus"];
 const CLOCK_POSITION_VALUES: ClockPosition[] = [
   "top-left",
   "top-center",
@@ -109,21 +90,6 @@ const toEnumValue = <T extends string>(
 
 const toBoolean = (value: unknown, fallback: boolean): boolean =>
   typeof value === "boolean" ? value : fallback;
-
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(max, Math.max(min, value));
-
-const toNumber = (
-  value: unknown,
-  fallback: number,
-  min: number,
-  max: number,
-): number => {
-  if (typeof value !== "number" || Number.isNaN(value)) {
-    return fallback;
-  }
-  return clamp(value, min, max);
-};
 
 const normalizeUrl = (rawValue: unknown): string | null => {
   if (typeof rawValue !== "string") {
@@ -244,32 +210,7 @@ export const sanitizeShareSettings = (
       settings.showRightSidebar,
       SHARE_SETTINGS_DEFAULTS.showRightSidebar,
     ),
-    enableLeftSidebarHover: toBoolean(
-      settings.enableLeftSidebarHover,
-      SHARE_SETTINGS_DEFAULTS.enableLeftSidebarHover,
-    ),
-    tabsPosition: toEnumValue(
-      settings.tabsPosition,
-      TABS_POSITION_VALUES,
-      SHARE_SETTINGS_DEFAULTS.tabsPosition,
-    ),
-    cardSize: toNumber(
-      settings.cardSize,
-      SHARE_SETTINGS_DEFAULTS.cardSize,
-      1,
-      10,
-    ),
-    cardRadius: toNumber(
-      settings.cardRadius,
-      SHARE_SETTINGS_DEFAULTS.cardRadius,
-      0.5,
-      3,
-    ),
     clockColor: sanitizeClockColor(settings.clockColor),
-    showClockGlow: toBoolean(
-      settings.showClockGlow,
-      SHARE_SETTINGS_DEFAULTS.showClockGlow,
-    ),
     clockFormat: toEnumValue(
       settings.clockFormat,
       CLOCK_FORMAT_VALUES,
@@ -283,11 +224,6 @@ export const sanitizeShareSettings = (
       settings.searchEngine,
       SEARCH_ENGINE_VALUES,
       SHARE_SETTINGS_DEFAULTS.searchEngine,
-    ),
-    layoutPreset: toEnumValue(
-      settings.layoutPreset,
-      LAYOUT_VALUES,
-      SHARE_SETTINGS_DEFAULTS.layoutPreset,
     ),
     clockPosition: toEnumValue(
       settings.clockPosition,

@@ -11,25 +11,26 @@ interface ToggleRowProps {
 export function ToggleRow({ label, checked, onChange }: ToggleRowProps) {
   return (
     <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
       onClick={onChange}
-      className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 transition-colors hover:bg-accent/50 group"
+      className="flex min-h-12 w-full items-center justify-between gap-4 py-2 text-left"
     >
-      <span className="text-sm text-foreground/90 group-hover:text-foreground">
-        {label}
-      </span>
-      <div
+      <span className="text-sm text-foreground/90">{label}</span>
+      <span
         className={cn(
-          "relative h-5 w-9 rounded-full transition-colors shrink-0",
-          checked ? "bg-primary" : "bg-muted",
+          "relative h-5 w-9 shrink-0 rounded-full transition-colors",
+          checked ? "bg-primary" : "bg-foreground/20",
         )}
       >
-        <div
+        <span
           className={cn(
-            "absolute top-0.5 h-4 w-4 rounded-full bg-background shadow transition-all",
-            checked ? "translate-x-4" : "translate-x-0.5",
+            "absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-background shadow transition-transform",
+            checked && "translate-x-4",
           )}
         />
-      </div>
+      </span>
     </button>
   );
 }

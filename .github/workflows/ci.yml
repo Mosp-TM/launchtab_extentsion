@@ -30,3 +30,6 @@ jobs:
 
       - name: Build Chrome extension
         run: bun run build
+
+      - name: Test
+        run: bun test

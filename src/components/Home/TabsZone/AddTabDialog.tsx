@@ -75,9 +75,9 @@ export const AddTabDialog = () => {
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button
-          variant="outline"
+          variant="ghost"
           size="icon-lg"
-          className="rounded-full border-dashed border-primary/60 bg-background text-primary shadow-none hover:border-primary"
+          className="rounded-full text-white/70 hover:bg-white/10 hover:text-white dark:hover:bg-white/10"
         >
           <HugeiconsIcon icon={Add01Icon} size={20} strokeWidth={2} />
           <span className="sr-only">Add shortcut</span>

@@ -1,11 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
-  Clock01Icon,
-  Image01Icon,
-  Maximize01Icon,
   Delete02Icon,
   Edit02Icon,
   KeyboardIcon,
@@ -17,7 +14,6 @@ import { useTabsStore, Tab } from "@/store/tabsStore";
 import { useTabClickHistoryStore } from "@/store/tabClickHistoryStore";
 import { useSettingsStore } from "@/store/settingsStore";
 import { useTranslation } from "@/constants/languages";
-import { cn } from "@/lib/utils";
 import { AddTabDialog } from "./AddTabDialog";
 import { EditTabDialog } from "./EditTabDialog";
 import { ShortcutDialog } from "./ShortcutDialog";
@@ -33,7 +29,6 @@ import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
-  ContextMenuSeparator,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 
@@ -76,7 +71,6 @@ interface SortableShortcutCardProps {
   removeTab: (id: string) => void;
   incrementVisitCount: (id: string) => void;
   autoOrderTabs: boolean;
-  compact?: boolean;
 }
 
 const SortableShortcutCard = ({
@@ -86,15 +80,9 @@ const SortableShortcutCard = ({
   removeTab,
   incrementVisitCount,
   autoOrderTabs,
-  compact = false,
 }: SortableShortcutCardProps) => {
   const ref = useRef<HTMLDivElement | null>(null);
-  const {
-    language,
-    setClockDialogOpen,
-    setBackgroundDialogOpen,
-    setResizeDialogOpen,
-  } = useSettingsStore();
+  const language = useSettingsStore((state) => state.language);
   const addTabClickHistoryEntry = useTabClickHistoryStore(
     (state) => state.addTabClickHistoryEntry,
   );
@@ -169,7 +157,7 @@ const SortableShortcutCard = ({
             <TooltipTrigger asChild>
               <a
                 href={tab.url}
-                target="_blank"
+                target={tab.openInNewWindow ? "_blank" : undefined}
                 rel="noopener noreferrer"
                 aria-label={`Open ${tab.title || hostname || "shortcut"}`}
                 onClick={handleShortcutClick}
@@ -177,15 +165,12 @@ const SortableShortcutCard = ({
                 style={{ textDecoration: "none" }}
               >
                 <div
-                  className="relative flex items-center justify-center overflow-hidden transition-transform active:scale-90"
+                  className="relative flex items-center justify-center overflow-hidden bg-white/12 ring-1 ring-white/10 transition-[transform,background-color] duration-150 hover:scale-105 hover:bg-white/20 active:scale-95"
                   style={{
                     width: "var(--card-size-dynamic, 4.5rem)",
                     height: "var(--card-size-dynamic, 4.5rem)",
-                    border: "0.5px solid rgba(255,255,255,0.42)",
                     borderRadius: "var(--card-radius-dynamic, 0.625rem)",
-                    background: "rgba(255,255,255,0.12)",
                     backdropFilter: "blur(14px) saturate(1.2)",
-                    boxShadow: "0 8px 20px rgba(15,23,42,0.12)",
                     WebkitBackdropFilter: "blur(14px) saturate(1.2)",
                   }}
                 >
@@ -231,30 +216,10 @@ const SortableShortcutCard = ({
               <p className="text-xs text-muted-foreground">{tab.url}</p>
             </TooltipContent>
           </Tooltip>
-
-          {!compact && (
-            <p
-              className="w-full text-center text-foreground leading-tight"
-              style={{
-                fontSize:
-                  "max(0.5rem, calc(var(--card-size-dynamic, 4.5rem) * 0.17))",
-                fontWeight: 400,
-                letterSpacing: "0px",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-              }}
-            >
-              {tab.title || hostname}
-            </p>
-          )}
         </div>
       </ContextMenuTrigger>
 
       <ContextMenuContent className="w-64 p-1.5 bg-background/95 backdrop-blur-xl border-border/40 shadow-2xl">
-        <div className="px-2 py-1.5 text-[10px] font-black uppercase tracking-widest text-muted-foreground/50">
-          {t("shortcutActions")}
-        </div>
         <EditTabDialog tab={tab}>
           <ContextMenuItem
             className="gap-2.5 font-bold text-xs rounded-lg"
@@ -299,78 +264,19 @@ const SortableShortcutCard = ({
             {t("deleteShortcut")}
           </ContextMenuItem>
         </DeleteConfirmDialog>
-
-        <ContextMenuSeparator className="bg-border/40 my-1.5" />
-
-        <div className="px-2 py-1.5 text-[10px] font-black uppercase tracking-widest text-muted-foreground/50">
-          {t("dashboardConfig")}
-        </div>
-
-        <ContextMenuItem
-          onSelect={() => setClockDialogOpen(true)}
-          className="gap-2.5 font-bold text-xs rounded-lg"
-        >
-          <HugeiconsIcon
-            icon={Clock01Icon}
-            size={14}
-            strokeWidth={2}
-            className="text-primary"
-          />
-          {t("clockSettings")}
-        </ContextMenuItem>
-        <ContextMenuItem
-          onSelect={() => setBackgroundDialogOpen(true)}
-          className="gap-2.5 font-bold text-xs rounded-lg"
-        >
-          <HugeiconsIcon
-            icon={Image01Icon}
-            size={14}
-            strokeWidth={2}
-            className="text-primary"
-          />
-          {t("backgroundImage")}
-        </ContextMenuItem>
-        <ContextMenuItem
-          onSelect={() => setResizeDialogOpen(true)}
-          className="gap-2.5 font-bold text-xs rounded-lg"
-        >
-          <HugeiconsIcon
-            icon={Maximize01Icon}
-            size={14}
-            strokeWidth={2}
-            className="text-primary"
-          />
-          {t("resizeShortcuts")}
-        </ContextMenuItem>
       </ContextMenuContent>
     </ContextMenu>
   );
 };
 
-export const TabsList = ({
-  variant = "dock",
-}: {
-  variant?: "grid" | "dock";
-}) => {
-  const [mounted, setMounted] = useState(false);
+export const TabsList = () => {
   const tabs = useTabsStore((state) => state.tabs);
   const removeTab = useTabsStore((state) => state.removeTab);
   const moveTab = useTabsStore((state) => state.moveTab);
   const incrementVisitCount = useTabsStore(
     (state) => state.incrementVisitCount,
   );
-  const { autoOrderTabs, cardSize, cardRadius, tabsPosition } =
-    useSettingsStore();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
-    return null;
-  }
-
-  const isDock = variant === "dock";
+  const autoOrderTabs = useSettingsStore((state) => state.autoOrderTabs);
 
   if (tabs.length === 0) {
     return (
@@ -384,102 +290,39 @@ export const TabsList = ({
     ? [...tabs].sort((a, b) => b.visitCount - a.visitCount)
     : tabs;
 
-  if (isDock) {
-    return (
-      <TooltipProvider delayDuration={150}>
-        <DndProvider backend={HTML5Backend}>
-          <div
-            className="shortcut-card-grid flex w-full justify-center gap-3 overflow-x-auto px-1 py-1 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent"
-            style={
-              {
-                "--base-card-size": "3.25rem",
-                "--base-card-radius": "0.875rem",
-              } as React.CSSProperties
-            }
-          >
-            {sortedTabs.map((tab: Tab, index) => (
-              <div
-                key={tab.id}
-                className="shrink-0"
-                style={{ width: "var(--card-size-dynamic, 3.25rem)" }}
-              >
-                <SortableShortcutCard
-                  tab={tab}
-                  index={index}
-                  moveTab={moveTab}
-                  removeTab={removeTab}
-                  incrementVisitCount={incrementVisitCount}
-                  autoOrderTabs={autoOrderTabs}
-                  compact
-                />
-              </div>
-            ))}
-            <div className="flex shrink-0 items-center">
-              <AddTabDialog />
-            </div>
-          </div>
-        </DndProvider>
-      </TooltipProvider>
-    );
-  }
-
   return (
-    <div className="flex h-full flex-col px-2 pb-4 md:px-4">
-      <div className="flex justify-end mb-4">
-        <AddTabDialog />
-      </div>
-
-      <TooltipProvider delayDuration={150}>
-        <DndProvider backend={HTML5Backend}>
-          <div
-            className={cn(
-              "flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-muted-foreground/30 scrollbar-track-transparent flex flex-col",
-              tabsPosition === "top" ? "justify-start" : "justify-center",
-            )}
-          >
-            <div
-              className="flex flex-wrap gap-4 justify-center w-full mx-auto shortcut-card-grid"
-              style={
-                {
-                  "--base-card-size": `${cardSize}rem`,
-                  "--base-card-radius": `${cardRadius}rem`,
-                  maxWidth: `calc(8 * var(--card-size-dynamic, 4.5rem) + 7 * 1rem)`, // 8 items + 7 gaps
-                  minWidth: `calc(2 * var(--card-size-dynamic, 4.5rem) + 1 * 1rem)`, // 2 items + 1 gap
-                } as React.CSSProperties
-              }
-            >
-              {sortedTabs.map((tab: Tab, index) => (
-                <div
-                  key={tab.id}
-                  style={{
-                    width: "var(--card-size-dynamic, 4.5rem)",
-                  }}
-                >
-                  <SortableShortcutCard
-                    tab={tab}
-                    index={index}
-                    moveTab={moveTab}
-                    removeTab={removeTab}
-                    incrementVisitCount={incrementVisitCount}
-                    autoOrderTabs={autoOrderTabs}
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-        </DndProvider>
-      </TooltipProvider>
-      <p className="text-sm text-muted-foreground text-center mt-6">
-        {" "}
-        Made by{" "}
-        <a
-          href="https://imurad.pages.dev/"
-          target="_blank"
-          rel="noopener noreferrer"
+    <TooltipProvider delayDuration={600}>
+      <DndProvider backend={HTML5Backend}>
+        <div
+          className="shortcut-card-grid flex w-full flex-wrap justify-center gap-4 p-1"
+          style={
+            {
+              "--base-card-size": "3.25rem",
+              "--base-card-radius": "0.875rem",
+            } as React.CSSProperties
+          }
         >
-          Murad
-        </a>
-      </p>
-    </div>
+          {sortedTabs.map((tab: Tab, index) => (
+            <div
+              key={tab.id}
+              className="shrink-0"
+              style={{ width: "var(--card-size-dynamic, 3.25rem)" }}
+            >
+              <SortableShortcutCard
+                tab={tab}
+                index={index}
+                moveTab={moveTab}
+                removeTab={removeTab}
+                incrementVisitCount={incrementVisitCount}
+                autoOrderTabs={autoOrderTabs}
+              />
+            </div>
+          ))}
+          <div className="flex shrink-0 items-center">
+            <AddTabDialog />
+          </div>
+        </div>
+      </DndProvider>
+    </TooltipProvider>
   );
 };

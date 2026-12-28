@@ -1,237 +1,86 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Settings01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Settings01Icon, RotateRight01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   Dialog,
   DialogContent,
-  DialogTitle,
   DialogDescription,
+  DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
-import { useSettingsStore } from "@/store/settingsStore";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTranslation } from "@/constants/languages";
+import { useSettingsStore } from "@/store/settingsStore";
+import { ClockTab } from "./ClockTab";
+import { GeneralTab } from "./GeneralTab";
+import { WallpaperTab } from "./WallpaperTab";
 
-import { AppearanceSection } from "./sections/AppearanceSection";
-import { WallpaperSection } from "./sections/WallpaperSection";
-import { LayoutSection } from "./sections/LayoutSection";
-import { BehaviorSection } from "./sections/BehaviorSection";
-import { ProfileShareSection } from "./sections/ProfileShareSection";
-import { ClockSettingsPanel } from "./Clock/ClockSettingsPanel";
-import { ResizeShortcutsPanel } from "./Shortcuts/ResizeShortcutsPanel";
-import { HistoryPanel } from "./History/HistoryPanel";
-import { ThemeLanguageSection } from "./Theme/ThemeLanguageSection";
-import { SearchPositionSection } from "./Search/SearchPositionSection";
-import { TogglesSection } from "./Toggles/TogglesSection";
-import { BackgroundSection } from "./Background/BackgroundSection";
-import { ActionGrid } from "./Shortcuts/ActionGrid";
-import { ResizeShortcutsDialog } from "./Shortcuts/ResizeShortcutsDialog";
-import { BackgroundImageDialog } from "./Background/BackgroundImageDialog";
-import { ClockColorDialog } from "./Clock/ClockColorDialog";
-import { HistoryDialog } from "./History/HistoryDialog";
-import { ResetDialog } from "./Reset/ResetDialog";
-import { ProfileDialog } from "./Profile/ProfileDialog";
-import { SettingsSidebar } from "./SettingsSidebar";
-import type { SettingsSection } from "./types";
+const GITHUB_URL = "https://github.com/Mosp-TM/launchtab_extentsion";
 
-const SECTION_TITLES: Record<SettingsSection, string> = {
-  appearance: "Appearance",
-  wallpaper: "Wallpaper",
-  layout: "Layout",
-  behavior: "Behavior",
-  clock: "Clock Face",
-  shortcuts: "Shortcuts",
-  history: "History",
-  "profile-share": "Profile Share",
-};
-
-function useIsDesktop() {
-  const [isDesktop, setIsDesktop] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 640px)");
-    setIsDesktop(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
-  return isDesktop;
-}
-
-const SettingsMenu = () => {
-  const isDesktop = useIsDesktop();
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [activeSection, setActiveSection] =
-    useState<SettingsSection>("appearance");
-  const [isHistoryDialogOpen, setIsHistoryDialogOpen] = useState(false);
-  const [isMobileProfileDialogOpen, setIsMobileProfileDialogOpen] =
-    useState(false);
-  const [showMore, setShowMore] = useState(false);
-
-  const {
-    language,
-    isClockDialogOpen,
-    isBackgroundDialogOpen,
-    isResizeDialogOpen,
-    setClockDialogOpen,
-    setBackgroundDialogOpen,
-    setResizeDialogOpen,
-  } = useSettingsStore();
-
+export default function SettingsMenu() {
+  const language = useSettingsStore((state) => state.language);
   const t = useTranslation(language);
 
-  const renderSection = () => {
-    switch (activeSection) {
-      case "appearance":
-        return <AppearanceSection />;
-      case "wallpaper":
-        return <WallpaperSection />;
-      case "layout":
-        return <LayoutSection />;
-      case "behavior":
-        return <BehaviorSection />;
-      case "clock":
-        return <ClockSettingsPanel />;
-      case "shortcuts":
-        return <ResizeShortcutsPanel />;
-      case "history":
-        return <HistoryPanel />;
-      case "profile-share":
-        return <ProfileShareSection />;
-    }
-  };
+  const tabs = [
+    { id: "general", label: t("general"), content: <GeneralTab /> },
+    { id: "wallpaper", label: t("wallpaper"), content: <WallpaperTab /> },
+    { id: "clock", label: t("clock"), content: <ClockTab /> },
+  ];
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex items-center gap-2">
-      {isDesktop ? (
-        <>
-          <Button
-            variant="outline"
-            size="icon"
-            className="h-10 w-10 rounded-full bg-background/80 backdrop-blur-sm border-border/60 shadow-lg hover:bg-accent/80 transition-colors"
-            aria-label="Settings"
-            onClick={() => setIsSettingsOpen(true)}
-          >
-            <HugeiconsIcon icon={Settings01Icon} size={16} strokeWidth={1.5} />
-          </Button>
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t("settings")}
+          className="fixed bottom-4 right-4 z-30 h-10 w-10 rounded-full text-white/70 hover:bg-white/10 hover:text-white dark:hover:bg-white/10"
+        >
+          <HugeiconsIcon icon={Settings01Icon} size={16} strokeWidth={1.5} />
+        </Button>
+      </DialogTrigger>
 
-          <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
-            <DialogContent
-              hideDefaultClose
-              className="p-0 overflow-hidden rounded-2xl w-[85vw] max-w-[85vw] h-[85vh] max-h-[85vh]"
+      <DialogContent className="flex h-[min(38rem,88vh)] w-[calc(100%-2rem)] max-w-xl flex-col gap-0 overflow-hidden rounded-2xl p-0">
+        <DialogTitle className="px-6 pb-3 pt-5 text-base">
+          {t("settings")}
+        </DialogTitle>
+        <DialogDescription className="sr-only">
+          {t("settings")}
+        </DialogDescription>
+
+        <Tabs
+          defaultValue="general"
+          className="flex min-h-0 flex-1 flex-col items-start"
+        >
+          <TabsList className="mx-6 shrink-0">
+            {tabs.map((tab) => (
+              <TabsTrigger key={tab.id} value={tab.id} className="px-4">
+                {tab.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          {tabs.map((tab) => (
+            <TabsContent
+              key={tab.id}
+              value={tab.id}
+              className="min-h-0 w-full flex-1 overflow-y-auto px-6 py-3"
             >
-              <DialogTitle className="sr-only">{t("settings")}</DialogTitle>
-              <DialogDescription className="sr-only">
-                App settings
-              </DialogDescription>
+              {tab.content}
+            </TabsContent>
+          ))}
+        </Tabs>
 
-              <div className="flex h-full overflow-hidden">
-                <SettingsSidebar
-                  activeSection={activeSection}
-                  onSectionChange={setActiveSection}
-                />
-
-                <div className="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden">
-                  <div className="px-6 py-3.5 border-b border-border/20 shrink-0">
-                    <h2 className="text-sm font-semibold text-foreground">
-                      {SECTION_TITLES[activeSection]}
-                    </h2>
-                  </div>
-                  <div className="flex-1 min-h-0 overflow-y-auto px-6 py-5">
-                    {renderSection()}
-                  </div>
-                </div>
-              </div>
-            </DialogContent>
-          </Dialog>
-        </>
-      ) : (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-10 w-10 rounded-full bg-background/80 backdrop-blur-sm border-border/60 shadow-lg hover:bg-accent/80 transition-colors"
-              aria-label="Settings"
-            >
-              <HugeiconsIcon
-                icon={Settings01Icon}
-                size={16}
-                strokeWidth={1.5}
-              />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-[300px] p-2">
-            <div className="flex items-center justify-between px-2 py-1.5">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {t("settings")}
-              </span>
-              <ResetDialog>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  className="h-6 w-6 text-destructive hover:bg-destructive/10"
-                  aria-label="Reset settings"
-                >
-                  <HugeiconsIcon
-                    icon={RotateRight01Icon}
-                    size={12}
-                    strokeWidth={1.5}
-                  />
-                </Button>
-              </ResetDialog>
-            </div>
-            <DropdownMenuSeparator />
-            <ThemeLanguageSection />
-            <DropdownMenuSeparator />
-            <SearchPositionSection />
-            <DropdownMenuSeparator />
-            <TogglesSection showMore={showMore} setShowMore={setShowMore} />
-            <DropdownMenuSeparator />
-            <BackgroundSection />
-            {showMore && (
-              <>
-                <DropdownMenuSeparator />
-                <ActionGrid
-                  onResizeClick={() => setResizeDialogOpen(true)}
-                  onHistoryClick={() => setIsHistoryDialogOpen(true)}
-                  onClockClick={() => setClockDialogOpen(true)}
-                  onProfileClick={() => setIsMobileProfileDialogOpen(true)}
-                />
-              </>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      )}
-
-      <ResizeShortcutsDialog
-        open={isResizeDialogOpen}
-        onOpenChange={setResizeDialogOpen}
-      />
-      <BackgroundImageDialog
-        open={isBackgroundDialogOpen}
-        onOpenChange={setBackgroundDialogOpen}
-      />
-      <ClockColorDialog
-        open={isClockDialogOpen}
-        onOpenChange={setClockDialogOpen}
-      />
-      <HistoryDialog
-        open={isHistoryDialogOpen}
-        onOpenChange={setIsHistoryDialogOpen}
-      />
-      <ProfileDialog
-        open={isMobileProfileDialogOpen}
-        onOpenChange={setIsMobileProfileDialogOpen}
-      />
-    </div>
+        <a
+          href={GITHUB_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="border-t border-border/40 px-6 py-3 text-xs text-muted-foreground transition-colors hover:text-foreground"
+        >
+          LaunchTab · GitHub
+        </a>
+      </DialogContent>
+    </Dialog>
   );
-};
-
-export default SettingsMenu;
+}

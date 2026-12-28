@@ -3,6 +3,19 @@
 import { useEffect, useState } from "react";
 import type { SearchEngine } from "@/store/settingsStore";
 
+// Search engines answer in one of three shapes: [query, [phrases]],
+// [{ phrase }] or { results: [{ query }] }.
+function parseSuggestions(data: unknown): string[] {
+  if (Array.isArray(data) && Array.isArray(data[1])) return data[1] as string[];
+  if (Array.isArray(data)) {
+    return (data as Array<{ phrase?: string }>)
+      .map((item) => item.phrase ?? "")
+      .filter(Boolean);
+  }
+  const results = (data as { results?: Array<{ query: string }> }).results;
+  return (results ?? []).map((item) => item.query).filter(Boolean);
+}
+
 async function fetchGoogleSuggestions(
   query: string,
   signal: AbortSignal,
@@ -26,8 +39,7 @@ async function fetchDuckDuckGoSuggestions(
     `https://duckduckgo.com/ac/?q=${encodeURIComponent(query)}&type=list`,
     { signal },
   );
-  const data = (await response.json()) as Array<{ phrase: string }>;
-  return data.map((item) => item.phrase).filter(Boolean);
+  return parseSuggestions(await response.json());
 }
 
 async function fetchBingSuggestions(
@@ -53,10 +65,21 @@ async function fetchBraveSuggestions(
     `https://search.brave.com/api/suggest?q=${encodeURIComponent(query)}`,
     { signal },
   );
-  const data = (await response.json()) as {
-    results?: Array<{ query: string }>;
-  };
-  return (data.results ?? []).map((item) => item.query).filter(Boolean);
+  return parseSuggestions(await response.json());
+}
+
+// Outside an extension (the Dia helper serves this page from 127.0.0.1) the
+// browser blocks cross-site requests, so the helper fetches suggestions for us.
+async function fetchLocalSuggestions(
+  query: string,
+  searchEngine: SearchEngine,
+  signal: AbortSignal,
+): Promise<string[]> {
+  const response = await fetch(
+    `/suggest/${searchEngine}?q=${encodeURIComponent(query)}`,
+    { signal },
+  );
+  return parseSuggestions(await response.json());
 }
 
 async function fetchSuggestions(
@@ -64,6 +87,10 @@ async function fetchSuggestions(
   searchEngine: SearchEngine,
   signal: AbortSignal,
 ): Promise<string[]> {
+  if (window.location.protocol !== "chrome-extension:") {
+    return fetchLocalSuggestions(query, searchEngine, signal);
+  }
+
   switch (searchEngine) {
     case "duckduckgo":
       return fetchDuckDuckGoSuggestions(query, signal);

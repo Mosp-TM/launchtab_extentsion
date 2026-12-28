@@ -64,6 +64,13 @@ const DEFAULT_TABS: Tab[] = [
   },
 ];
 
+/** A starting shortcut that nobody changed. */
+export const isDefaultTab = (tab: Pick<Tab, "id" | "title" | "url">) =>
+  DEFAULT_TABS.some(
+    ({ id, title, url }) =>
+      id === tab.id && title === tab.title && url === tab.url,
+  );
+
 interface TabsState {
   tabs: Tab[];
   addTab: (title: string, url: string) => void;

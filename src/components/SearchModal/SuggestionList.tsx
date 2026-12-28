@@ -55,13 +55,13 @@ function SuggestionRow({
   return (
     <button
       type="button"
-      onMouseEnter={onHover}
+      onMouseMove={onHover}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onSelect}
       className={cn(
         "flex w-full items-center gap-3 text-left text-sm transition-colors",
         isLaunchpad
-          ? "px-4 py-2.5 text-white/85"
+          ? "px-5 py-2.5 text-white/85"
           : "rounded-2xl border border-transparent px-4 py-2.5 text-foreground/90",
         isLaunchpad
           ? isActive
@@ -143,11 +143,11 @@ function SearchActionRow({
   return (
     <button
       type="button"
-      onMouseEnter={onHover}
+      onMouseMove={onHover}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onSelect}
       className={cn(
-        "flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm transition-colors",
+        "flex w-full items-center gap-3 px-5 py-2.5 text-left text-sm transition-colors",
         isActive ? "bg-white/10 text-white" : "text-white/85 hover:bg-white/6",
       )}
     >

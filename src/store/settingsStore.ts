@@ -2,8 +2,6 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { mediaStorage } from "@/lib/mediaStorage";
 import {
-  DEFAULT_CARD_SIZE,
-  LEGACY_DEFAULT_CARD_SIZE,
   SHARE_SETTINGS_DEFAULTS,
   type ShareProfileSettings,
 } from "@/lib/shareProfile";
@@ -14,14 +12,12 @@ import wallpapersData from "@/data/wallpapers.json";
 export type Theme = "light" | "dark" | "system";
 export type ClockPosition = "top-left" | "top-center" | "top-right";
 export type SearchEngine = "google" | "duckduckgo" | "bing" | "brave";
-export type LayoutPreset = "default" | "compact" | "focus";
 export type ClockStyle =
   | "classic"
   | "modern"
   | "elegant"
   | "futuristic"
   | "retro";
-export type TabsPosition = "top" | "center";
 export type WallpaperMode = "light" | "dark" | "both";
 export type DynamicWallpaperMode = "auto" | "theme" | "time";
 
@@ -32,6 +28,10 @@ export interface DynamicWallpaper {
 
 export const DEFAULT_DYNAMIC_WALLPAPERS: DynamicWallpaper[] =
   wallpapersData as DynamicWallpaper[];
+
+export const DEFAULT_WALLPAPER_URL = "/wallpapers/1351117.webp";
+
+const OLD_WALLPAPER_HOST = "https://homewalpaper.imurad.me/";
 
 export const normalizeDynamicWallpaper = (
   wallpaper: DynamicWallpaper | string,
@@ -60,25 +60,14 @@ interface SettingsState {
   autoOrderTabs: boolean;
   showClock: boolean;
   showRightSidebar: boolean;
-  enableLeftSidebarHover: boolean;
-  enableSearchHoverZone: boolean;
-  tabsPosition: TabsPosition;
-  cardSize: number;
-  cardRadius: number;
   backgroundImage: string | null;
   clockColor: string;
-  showClockGlow: boolean;
   clockFormat: "12h" | "24h";
   showSeconds: boolean;
   searchEngine: SearchEngine;
-  layoutPreset: LayoutPreset;
   clockPosition: ClockPosition;
   clockStyle: ClockStyle;
   isHydrated: boolean;
-  // UI Dialog States (Non-persistent)
-  isClockDialogOpen: boolean;
-  isBackgroundDialogOpen: boolean;
-  isResizeDialogOpen: boolean;
   isDynamicWallpaper: boolean;
   dynamicWallpapers: Array<DynamicWallpaper | string>;
   alarmSoundRef: string | null;
@@ -88,27 +77,16 @@ interface SettingsState {
   toggleAutoOrderTabs: () => void;
   toggleShowClock: () => void;
   toggleShowRightSidebar: () => void;
-  toggleLeftSidebarHover: () => void;
-  toggleSearchHoverZone: () => void;
   toggleAutoFocusSearch: () => void;
-  setShowRightSidebar: (show: boolean) => void;
-  setCardSize: (size: number) => void;
-  setCardRadius: (radius: number) => void;
   setBackgroundImage: (image: string | File | null) => Promise<void>;
   setClockColor: (color: string) => void;
-  setShowClockGlow: (show: boolean) => void;
   setClockFormat: (format: "12h" | "24h") => void;
   setShowSeconds: (show: boolean) => void;
   setSearchEngine: (engine: SearchEngine) => void;
-  setLayoutPreset: (preset: LayoutPreset) => void;
   setClockPosition: (position: ClockPosition) => void;
   setClockStyle: (style: ClockStyle) => void;
   setLanguage: (language: Language) => void;
   setHydrated: (hydrated: boolean) => void;
-  setClockDialogOpen: (open: boolean) => void;
-  setBackgroundDialogOpen: (open: boolean) => void;
-  setResizeDialogOpen: (open: boolean) => void;
-  setTabsPosition: (position: TabsPosition) => void;
   setDynamicWallpaper: (enabled: boolean) => void;
   setDynamicWallpaperMode: (mode: DynamicWallpaperMode) => void;
   ensureAlarmSoundCached: () => Promise<string | null>;
@@ -125,25 +103,14 @@ export const useSettingsStore = create<SettingsState>()(
       autoOrderTabs: SHARE_SETTINGS_DEFAULTS.autoOrderTabs,
       showClock: SHARE_SETTINGS_DEFAULTS.showClock,
       showRightSidebar: SHARE_SETTINGS_DEFAULTS.showRightSidebar,
-      enableLeftSidebarHover: SHARE_SETTINGS_DEFAULTS.enableLeftSidebarHover,
-      enableSearchHoverZone: true,
-      tabsPosition: SHARE_SETTINGS_DEFAULTS.tabsPosition,
-      cardSize: SHARE_SETTINGS_DEFAULTS.cardSize,
-      cardRadius: SHARE_SETTINGS_DEFAULTS.cardRadius,
       backgroundImage: null,
       clockColor: SHARE_SETTINGS_DEFAULTS.clockColor,
-      showClockGlow: SHARE_SETTINGS_DEFAULTS.showClockGlow,
       clockFormat: SHARE_SETTINGS_DEFAULTS.clockFormat,
       showSeconds: SHARE_SETTINGS_DEFAULTS.showSeconds,
       searchEngine: SHARE_SETTINGS_DEFAULTS.searchEngine,
-      layoutPreset: SHARE_SETTINGS_DEFAULTS.layoutPreset,
       clockPosition: SHARE_SETTINGS_DEFAULTS.clockPosition,
       clockStyle: SHARE_SETTINGS_DEFAULTS.clockStyle,
-      enableAISearch: false,
       isHydrated: false,
-      isClockDialogOpen: false,
-      isBackgroundDialogOpen: false,
-      isResizeDialogOpen: false,
       isDynamicWallpaper: SHARE_SETTINGS_DEFAULTS.isDynamicWallpaper,
       dynamicWallpapers: DEFAULT_DYNAMIC_WALLPAPERS,
       alarmSoundRef: null,
@@ -155,21 +122,10 @@ export const useSettingsStore = create<SettingsState>()(
       toggleShowClock: () => set((state) => ({ showClock: !state.showClock })),
       toggleShowRightSidebar: () =>
         set((state) => ({ showRightSidebar: !state.showRightSidebar })),
-      toggleLeftSidebarHover: () =>
-        set((state) => ({
-          enableLeftSidebarHover: !state.enableLeftSidebarHover,
-        })),
-      toggleSearchHoverZone: () =>
-        set((state) => ({
-          enableSearchHoverZone: !state.enableSearchHoverZone,
-        })),
       toggleAutoFocusSearch: () =>
         set((state) => ({
           autoFocusSearch: !state.autoFocusSearch,
         })),
-      setShowRightSidebar: (show) => set({ showRightSidebar: show }),
-      setCardSize: (size) => set({ cardSize: size }),
-      setCardRadius: (radius) => set({ cardRadius: radius }),
       setBackgroundImage: async (image) => {
         // console.log("Setting background image in store:", image);
 
@@ -220,19 +176,13 @@ export const useSettingsStore = create<SettingsState>()(
         }
       },
       setClockColor: (color) => set({ clockColor: color }),
-      setShowClockGlow: (show) => set({ showClockGlow: show }),
       setClockFormat: (format) => set({ clockFormat: format }),
       setShowSeconds: (show) => set({ showSeconds: show }),
       setSearchEngine: (engine) => set({ searchEngine: engine }),
-      setLayoutPreset: (preset) => set({ layoutPreset: preset }),
       setClockPosition: (position) => set({ clockPosition: position }),
       setClockStyle: (style) => set({ clockStyle: style }),
       setLanguage: (language) => set({ language }),
       setHydrated: (hydrated) => set({ isHydrated: hydrated }),
-      setClockDialogOpen: (open) => set({ isClockDialogOpen: open }),
-      setBackgroundDialogOpen: (open) => set({ isBackgroundDialogOpen: open }),
-      setResizeDialogOpen: (open) => set({ isResizeDialogOpen: open }),
-      setTabsPosition: (position) => set({ tabsPosition: position }),
       setDynamicWallpaper: (enabled) => set({ isDynamicWallpaper: enabled }),
       setDynamicWallpaperMode: (mode) => set({ dynamicWallpaperMode: mode }),
       ensureAlarmSoundCached: async () => {
@@ -268,16 +218,10 @@ export const useSettingsStore = create<SettingsState>()(
           autoOrderTabs: state.autoOrderTabs,
           showClock: state.showClock,
           showRightSidebar: state.showRightSidebar,
-          enableLeftSidebarHover: state.enableLeftSidebarHover,
-          tabsPosition: state.tabsPosition,
-          cardSize: state.cardSize,
-          cardRadius: state.cardRadius,
           clockColor: state.clockColor,
-          showClockGlow: state.showClockGlow,
           clockFormat: state.clockFormat,
           showSeconds: state.showSeconds,
           searchEngine: state.searchEngine,
-          layoutPreset: state.layoutPreset,
           clockPosition: state.clockPosition,
           clockStyle: state.clockStyle,
           isDynamicWallpaper: state.isDynamicWallpaper,
@@ -291,16 +235,10 @@ export const useSettingsStore = create<SettingsState>()(
           autoOrderTabs: settings.autoOrderTabs,
           showClock: settings.showClock,
           showRightSidebar: settings.showRightSidebar,
-          enableLeftSidebarHover: settings.enableLeftSidebarHover,
-          tabsPosition: settings.tabsPosition,
-          cardSize: settings.cardSize,
-          cardRadius: settings.cardRadius,
           clockColor: settings.clockColor,
-          showClockGlow: settings.showClockGlow,
           clockFormat: settings.clockFormat,
           showSeconds: settings.showSeconds,
           searchEngine: settings.searchEngine,
-          layoutPreset: settings.layoutPreset,
           clockPosition: settings.clockPosition,
           clockStyle: settings.clockStyle,
           isDynamicWallpaper: settings.isDynamicWallpaper,
@@ -311,60 +249,42 @@ export const useSettingsStore = create<SettingsState>()(
           theme: SHARE_SETTINGS_DEFAULTS.theme,
           language: SHARE_SETTINGS_DEFAULTS.language,
           autoOrderTabs: SHARE_SETTINGS_DEFAULTS.autoOrderTabs,
-          cardSize: SHARE_SETTINGS_DEFAULTS.cardSize,
-          cardRadius: SHARE_SETTINGS_DEFAULTS.cardRadius,
           backgroundImage: null,
           showClock: SHARE_SETTINGS_DEFAULTS.showClock,
           showRightSidebar: SHARE_SETTINGS_DEFAULTS.showRightSidebar,
-          enableLeftSidebarHover:
-            SHARE_SETTINGS_DEFAULTS.enableLeftSidebarHover,
-          enableSearchHoverZone: true,
-          tabsPosition: SHARE_SETTINGS_DEFAULTS.tabsPosition,
           isDynamicWallpaper: SHARE_SETTINGS_DEFAULTS.isDynamicWallpaper,
           clockColor: SHARE_SETTINGS_DEFAULTS.clockColor,
-          showClockGlow: SHARE_SETTINGS_DEFAULTS.showClockGlow,
           clockFormat: SHARE_SETTINGS_DEFAULTS.clockFormat,
           showSeconds: SHARE_SETTINGS_DEFAULTS.showSeconds,
           searchEngine: SHARE_SETTINGS_DEFAULTS.searchEngine,
-          layoutPreset: SHARE_SETTINGS_DEFAULTS.layoutPreset,
           clockPosition: SHARE_SETTINGS_DEFAULTS.clockPosition,
           clockStyle: SHARE_SETTINGS_DEFAULTS.clockStyle,
           autoFocusSearch: SHARE_SETTINGS_DEFAULTS.autoFocusSearch,
           isHydrated: true,
-          isClockDialogOpen: false,
-          isBackgroundDialogOpen: false,
-          isResizeDialogOpen: false,
         });
       },
     }),
     {
       name: "settings-store",
-      version: 4,
+      version: 5,
       migrate: (persistedState, version) => {
         if (!persistedState || typeof persistedState !== "object")
           return persistedState;
         const state = persistedState as Record<string, unknown>;
-        if (
-          "cardSize" in state &&
-          state.cardSize === LEGACY_DEFAULT_CARD_SIZE
-        ) {
-          state.cardSize = DEFAULT_CARD_SIZE;
-        }
         state.dynamicWallpapers = DEFAULT_DYNAMIC_WALLPAPERS;
         if (version < 4) {
           state.autoFocusSearch = true;
         }
+        // Wallpapers now ship with the page instead of loading from the web.
+        const background = state.backgroundImage;
+        if (
+          typeof background === "string" &&
+          background.startsWith(OLD_WALLPAPER_HOST)
+        ) {
+          const name = background.slice(OLD_WALLPAPER_HOST.length);
+          state.backgroundImage = `/wallpapers/${name.replace(/\.\w+$/, "")}.webp`;
+        }
         return state;
-      },
-      partialize: (state) => {
-        const persistedState = { ...state } as Record<string, unknown>;
-        delete persistedState.isClockDialogOpen;
-        delete persistedState.isBackgroundDialogOpen;
-        delete persistedState.isResizeDialogOpen;
-        delete persistedState.setClockDialogOpen;
-        delete persistedState.setBackgroundDialogOpen;
-        delete persistedState.setResizeDialogOpen;
-        return persistedState as Partial<SettingsState>;
       },
       onRehydrateStorage: () => (state) => {
         state?.setHydrated(true);

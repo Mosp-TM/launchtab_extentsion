@@ -90,14 +90,16 @@ export const HomeSearchBar = forwardRef<
     const focusInput = () => {
       const el = inputRef.current;
       if (!el) return;
-      if (document.activeElement === el) return;
+      // Never take the focus from a dialog or another field.
+      if (document.activeElement && document.activeElement !== document.body)
+        return;
       el.focus({ preventScroll: true });
       el.setSelectionRange(el.value.length, el.value.length);
     };
 
     focusInput();
     const rafId = requestAnimationFrame(focusInput);
-    const timeoutIds = [50, 150, 350, 600, 1000, 1500, 2500].map((delay) =>
+    const timeoutIds = [50, 250].map((delay) =>
       window.setTimeout(focusInput, delay),
     );
 
@@ -314,18 +316,21 @@ export const HomeSearchBar = forwardRef<
   }, [showSuggestions, onSuggestionsChange]);
 
   const placeholder = isLaunchpad
-    ? `Search with ${providerLabel} or enter address`
+    ? `Search ${providerLabel} or type a URL`
     : `${t("search")} ${providerLabel} or enter a URL...`;
 
   return (
-    <section className={cn("w-full", className)} aria-label="Search">
+    <section
+      className={cn("w-full", isLaunchpad && "relative z-20 h-12", className)}
+      aria-label="Search"
+    >
       <div
         className={cn(
-          "relative overflow-hidden",
+          "overflow-hidden",
           isLaunchpad
-            ? "rounded-2xl border border-sky-400/35 bg-[#1c1c1e]/88 shadow-2xl shadow-black/30 backdrop-blur-xl"
+            ? "absolute inset-x-0 top-0 rounded-3xl border border-white/15 bg-[#1c1c1e]/80 shadow-xl shadow-black/20 backdrop-blur-xl transition-colors focus-within:border-white/30"
             : cn(
-                "transition-all duration-200 rounded-2xl border border-white/20 bg-background/55 shadow-2xl shadow-black/10 backdrop-blur-xl",
+                "relative transition-all duration-200 rounded-2xl border border-white/20 bg-background/55 shadow-2xl shadow-black/10 backdrop-blur-xl",
                 isFocused && "border-white/30 bg-background/65 shadow-black/20",
               ),
         )}
@@ -363,7 +368,7 @@ export const HomeSearchBar = forwardRef<
             className={cn(
               "relative border-0 bg-transparent shadow-none focus-visible:ring-0",
               isLaunchpad
-                ? "h-12 flex-1 rounded-none pl-4 pr-12 text-base text-white placeholder:text-white/45"
+                ? "h-12 flex-1 rounded-none pl-5 pr-12 text-base text-white placeholder:text-white/45"
                 : "h-14 rounded-2xl pl-14 pr-16 text-base md:h-16 md:text-lg",
             )}
           />
@@ -378,7 +383,7 @@ export const HomeSearchBar = forwardRef<
             className={cn(
               "absolute right-2 top-1/2 -translate-y-1/2 p-0 shadow-none",
               isLaunchpad
-                ? "h-8 w-8 rounded-full border-0 bg-transparent text-white/70 hover:bg-white/10 hover:text-white"
+                ? "h-8 w-8 rounded-full border-0 bg-transparent text-white/70 transition-opacity hover:bg-white/10 hover:text-white disabled:opacity-0"
                 : "h-10 w-10 rounded-xl border border-border/40 bg-background/80 text-muted-foreground hover:text-foreground",
             )}
             disabled={!query.trim()}
