@@ -109,10 +109,12 @@ final class PageServer {
             return send(connection, status: "404 Not Found")
         }
         URLSession.shared.dataTask(with: URLRequest(url: target, timeoutInterval: 5)) { [self] data, response, _ in
-            guard let data, (response as? HTTPURLResponse)?.statusCode == 200 else {
-                return send(connection, status: "502 Bad Gateway")
+            switch (response as? HTTPURLResponse)?.statusCode {
+            case 200: send(connection, status: "200 OK", type: "application/json", body: data ?? Data())
+            // Bing says "nothing found" this way.
+            case 204: send(connection, status: "200 OK", type: "application/json", body: Data("[]".utf8))
+            default: send(connection, status: "502 Bad Gateway")
             }
-            send(connection, status: "200 OK", type: "application/json", body: data)
         }.resume()
     }
 

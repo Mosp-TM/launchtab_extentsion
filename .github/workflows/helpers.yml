@@ -1,0 +1,59 @@
+name: Helpers
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+          cache: false
+      - run: bun install --frozen-lockfile
+      - run: helper/build-windows.sh
+        shell: bash
+      - name: Unit tests
+        working-directory: helper/windows
+        run: go test -v -run "Test[^C]" .
+      - name: Install, twice, with Windows PowerShell
+        shell: powershell
+        run: |
+          .\install.ps1 .\LaunchTab-windows.exe
+          .\install.ps1 .\LaunchTab-windows.exe
+          if (@(Get-Process LaunchTab).Count -ne 1) { throw "not exactly one LaunchTab" }
+      - name: Page server
+        shell: bash
+        run: bash helper/test.sh
+      - name: Press Ctrl+T in Chrome and Edge
+        if: success() || failure()
+        working-directory: helper/windows
+        run: go test -v -run TestCtrlT -ui .
+      - name: Uninstall
+        shell: powershell
+        run: |
+          & ([scriptblock]::Create((Get-Content -Raw .\install.ps1))) uninstall
+          if (Get-Process LaunchTab -ErrorAction SilentlyContinue) { throw "still running" }
+          if (Test-Path "$env:LOCALAPPDATA\LaunchTab") { throw "files stay" }
+          if ((Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run).LaunchTab) { throw "still starts by itself" }
+
+  mac:
+    strategy:
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: helper/build-mac.sh
+      - run: bash install.sh ./launchtab-mac.zip
+      - run: bash helper/test.sh
+      - run: bash install.sh uninstall

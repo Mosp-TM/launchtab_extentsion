@@ -7,17 +7,17 @@ import {
   Edit02Icon,
   KeyboardIcon,
 } from "@hugeicons/core-free-icons";
-import { faviconUrl } from "@/lib/favicon";
 import { DndProvider, useDrag, useDrop } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
 import { useTabsStore, Tab } from "@/store/tabsStore";
 import { useTabClickHistoryStore } from "@/store/tabClickHistoryStore";
 import { useSettingsStore } from "@/store/settingsStore";
 import { useTranslation } from "@/constants/languages";
+import { cn } from "@/lib/utils";
 import { AddTabDialog } from "./AddTabDialog";
 import { EditTabDialog } from "./EditTabDialog";
 import { ShortcutDialog } from "./ShortcutDialog";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ShortcutIcon } from "./ShortcutIcon";
 import { DeleteConfirmDialog } from "@/components/ui/DeleteConfirmDialog";
 import {
   Tooltip,
@@ -39,22 +39,6 @@ const getHostname = (rawUrl: string) => {
   } catch {
     return rawUrl;
   }
-};
-
-const getFaviconUrl = (rawUrl: string) => {
-  try {
-    const parsed = new URL(rawUrl);
-    return faviconUrl(parsed.origin);
-  } catch {
-    return undefined;
-  }
-};
-
-const getFallbackChar = (title: string) => {
-  if (!title) {
-    return "?";
-  }
-  return title.trim().charAt(0).toUpperCase();
 };
 
 type DragItem = {
@@ -126,7 +110,6 @@ const SortableShortcutCard = ({
   }
 
   const hostname = getHostname(tab.url);
-  const favicon = getFaviconUrl(tab.url);
 
   const handleShortcutClick = () => {
     addTabClickHistoryEntry({
@@ -142,16 +125,7 @@ const SortableShortcutCard = ({
       <ContextMenuTrigger asChild>
         <div
           ref={ref}
-          className="flex flex-col items-center gap-1"
-          style={{
-            opacity: isDragging ? 0.5 : 1,
-            cursor: autoOrderTabs
-              ? "default"
-              : isDragging
-                ? "grabbing"
-                : "grab",
-            width: "var(--card-size-dynamic, 4.5rem)",
-          }}
+          className={cn("transition-opacity", isDragging && "opacity-50")}
         >
           <Tooltip>
             <TooltipTrigger asChild>
@@ -161,54 +135,18 @@ const SortableShortcutCard = ({
                 rel="noopener noreferrer"
                 aria-label={`Open ${tab.title || hostname || "shortcut"}`}
                 onClick={handleShortcutClick}
-                className="block"
-                style={{ textDecoration: "none" }}
+                className="group block w-full outline-none"
               >
-                <div
-                  className="relative flex items-center justify-center overflow-hidden bg-white/12 ring-1 ring-white/10 transition-[transform,background-color] duration-150 hover:scale-105 hover:bg-white/20 active:scale-95"
-                  style={{
-                    width: "var(--card-size-dynamic, 4.5rem)",
-                    height: "var(--card-size-dynamic, 4.5rem)",
-                    borderRadius: "var(--card-radius-dynamic, 0.625rem)",
-                    backdropFilter: "blur(14px) saturate(1.2)",
-                    WebkitBackdropFilter: "blur(14px) saturate(1.2)",
-                  }}
-                >
-                  <Avatar
-                    className="overflow-visible border-0 bg-transparent"
-                    style={{
-                      width: "calc(var(--card-size-dynamic, 4.5rem) * 0.68)",
-                      height: "calc(var(--card-size-dynamic, 4.5rem) * 0.68)",
-                      borderRadius:
-                        "calc(var(--card-size-dynamic, 4.5rem) * 0.06)",
-                    }}
-                  >
-                    {favicon ? (
-                      <AvatarImage
-                        src={favicon}
-                        alt={hostname}
-                        className="object-contain"
-                        style={{
-                          borderRadius:
-                            "calc(var(--card-size-dynamic, 4.5rem) * 0.06)",
-                        }}
-                      />
-                    ) : null}
-                    <AvatarFallback
-                      style={{
-                        backgroundColor: "transparent",
-                        fontSize:
-                          "max(0.55rem, calc(var(--card-size-dynamic, 4.5rem) * 0.28))",
-                        fontWeight: 600,
-                        borderRadius:
-                          "calc(var(--card-size-dynamic, 4.5rem) * 0.06)",
-                      }}
-                      className="text-foreground"
-                    >
-                      {getFallbackChar(tab.title || hostname)}
-                    </AvatarFallback>
-                  </Avatar>
+                <div className="mx-auto size-15 overflow-hidden rounded-2xl shadow-lg shadow-black/25 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:scale-105 group-focus-visible:ring-2 group-focus-visible:ring-white group-active:scale-95">
+                  <ShortcutIcon
+                    key={hostname}
+                    hostname={hostname}
+                    title={tab.title}
+                  />
                 </div>
+                <p className="mt-2 truncate text-center text-xs text-white/90 [text-shadow:0_1px_3px_rgb(0_0_0/0.7)]">
+                  {tab.title || hostname}
+                </p>
               </a>
             </TooltipTrigger>
             <TooltipContent className="max-w-xs space-y-1 text-left">
@@ -293,21 +231,9 @@ export const TabsList = () => {
   return (
     <TooltipProvider delayDuration={600}>
       <DndProvider backend={HTML5Backend}>
-        <div
-          className="shortcut-card-grid flex w-full flex-wrap justify-center gap-4 p-1"
-          style={
-            {
-              "--base-card-size": "3.25rem",
-              "--base-card-radius": "0.875rem",
-            } as React.CSSProperties
-          }
-        >
+        <div className="shortcut-card-grid flex w-full flex-wrap justify-center gap-x-2 gap-y-5 p-1">
           {sortedTabs.map((tab: Tab, index) => (
-            <div
-              key={tab.id}
-              className="shrink-0"
-              style={{ width: "var(--card-size-dynamic, 3.25rem)" }}
-            >
+            <div key={tab.id} className="w-20 shrink-0">
               <SortableShortcutCard
                 tab={tab}
                 index={index}
@@ -318,7 +244,7 @@ export const TabsList = () => {
               />
             </div>
           ))}
-          <div className="flex shrink-0 items-center">
+          <div className="flex w-20 shrink-0 justify-center">
             <AddTabDialog />
           </div>
         </div>

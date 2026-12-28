@@ -4,29 +4,40 @@ Language: English | [বাংলা](README.bn.md)
 
 A calm new tab page: search, shortcuts, a clock and notes. Free and open source (MIT).
 
-## Install for Dia on a Mac
+## Install
 
-Run this in Terminal, then press `Cmd+T` in Dia. No admin password is needed.
+One command. No admin rights are needed. Run it again to update.
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/Mosp-TM/launchtab_extentsion/main/dia/install.sh | bash
-```
-
-Run it again to update. To remove it:
+**Mac** (macOS 13 or newer), in Terminal. For Chrome, Edge, Brave, Vivaldi, Chromium and Dia:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Mosp-TM/launchtab_extentsion/main/dia/install.sh | bash -s uninstall
+curl -fsSL https://raw.githubusercontent.com/Mosp-TM/launchtab_extentsion/main/install.sh | bash
 ```
 
-It needs a Mac with Apple silicon and macOS 14 or newer. Dia does not let extensions change the new tab page, so a small helper runs in the background, takes `Cmd+T` only while Dia is in front, and serves the page at `http://127.0.0.1:47823`. Dia's `+` button still opens Dia's own page.
+**Windows** 10 or 11 (64-bit), in PowerShell. For Chrome, Edge, Brave, Chromium and Dia:
 
-## Use in Chrome
+```powershell
+irm https://raw.githubusercontent.com/Mosp-TM/launchtab_extentsion/main/install.ps1 | iex
+```
+
+Then press `Cmd+T` (Mac) or `Ctrl+T` (Windows) in your browser. On a Mac, choose **Allow** when it asks whether LaunchTab may control the browser: LaunchTab needs it to see that a window is not private, and to open the tab.
+
+### Good to know
+
+- Some browsers do not let an extension change the new tab page, so a small helper runs in the background. It takes the keys only while a browser is in front, and serves the page at `http://127.0.0.1:47823`.
+- The browser's own `+` button still opens the browser's page.
+- In a private window of Chrome, Edge or Brave the keys stay the browser's own. Dia does not tell which windows are private, so LaunchTab opens there too.
+- The helper is not signed yet, so a virus scanner may ask about it.
+
+### Remove it
 
 ```bash
-bun install && bun run build
+curl -fsSL https://raw.githubusercontent.com/Mosp-TM/launchtab_extentsion/main/install.sh | bash -s uninstall
 ```
 
-Open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and select `dist-extension`. Signing in is not available in this version.
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Mosp-TM/launchtab_extentsion/main/install.ps1))) uninstall
+```
 
 ## What it does
 
@@ -42,10 +53,14 @@ Without signing in, everything stays in your browser. See the [privacy policy](p
 ## Development
 
 ```bash
-bun test            # unit tests
-bun run lint        # ESLint
-dia/build.sh        # builds launchtab-dia.zip (needs Xcode tools)
-bash dia/install.sh ./launchtab-dia.zip && bash dia/test.sh
+bun test && bun run lint       # the page
+helper/build-mac.sh            # launchtab-mac.zip, needs Xcode tools
+helper/build-windows.sh        # LaunchTab-windows.exe, needs Go, runs on any system
+bash install.sh ./launchtab-mac.zip && bash helper/test.sh
 ```
 
-A release is `launchtab-dia.zip` attached to a GitHub release; the install command takes the latest one.
+GitHub runs the installers on a Mac with Apple silicon, a Mac with Intel and on Windows, where it also presses `Ctrl+T` in Chrome and Edge (`.github/workflows/helpers.yml`).
+
+A release needs both files, `launchtab-mac.zip` and `LaunchTab-windows.exe`: the install commands take them from the latest one.
+
+As a normal Chrome extension: `bun install && bun run build`, then **Load unpacked** the folder `dist-extension` in `chrome://extensions`. Signing in is not available there.

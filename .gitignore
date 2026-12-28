@@ -54,6 +54,10 @@ images/1365948.jpeg
 images/1406669.mp4
 images/relaxing-genshin-impact-night-garden-path-moewalls-com.mp4
 
-# Dia installer build
-/dist-dia
-/launchtab-dia.zip
+# Helper builds
+/dist-mac
+/dist-windows
+/launchtab-mac.zip
+/launchtab-windows.zip
+/helper/windows/web
+/LaunchTab-windows.exe

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>com.mosp.launchtab</string>
+<key>CFBundleName</key><string>LaunchTab</string>
+<key>NSAppleEventsUsageDescription</key><string>LaunchTab opens your new tab page when you press Cmd+T. It does not read your pages.</string>
+</dict></plist>

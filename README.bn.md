@@ -4,21 +4,38 @@
 
 শান্ত একটা new tab page: search, shortcut, ঘড়ি আর নোট। ফ্রি আর open source (MIT)।
 
-## Mac-এর Dia browser-এ install
+## Install
 
-Terminal-এ এটা চালান, তারপর Dia-তে `Cmd+T` চাপুন। Admin password লাগে না।
+একটাই command। Admin password লাগে না। Update করতে আবার একই command চালান।
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/Mosp-TM/launchtab_extentsion/main/dia/install.sh | bash
-```
-
-Update করতে আবার একই command চালান। মুছতে চাইলে:
+**Mac** (macOS 13 বা নতুন), Terminal-এ। Chrome, Edge, Brave, Vivaldi, Chromium আর Dia-র জন্য:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Mosp-TM/launchtab_extentsion/main/dia/install.sh | bash -s uninstall
+curl -fsSL https://raw.githubusercontent.com/Mosp-TM/launchtab_extentsion/main/install.sh | bash
 ```
 
-Apple silicon Mac আর macOS 14 বা নতুন লাগবে। Dia-র `+` button-এ Dia-র নিজের page-ই আসবে।
+**Windows** 10 বা 11 (64-bit), PowerShell-এ। Chrome, Edge, Brave, Chromium আর Dia-র জন্য:
+
+```powershell
+irm https://raw.githubusercontent.com/Mosp-TM/launchtab_extentsion/main/install.ps1 | iex
+```
+
+তারপর browser-এ `Cmd+T` (Mac) বা `Ctrl+T` (Windows) চাপুন। Mac-এ LaunchTab browser নিয়ন্ত্রণের অনুমতি চাইলে **Allow** চাপুন।
+
+- Browser-এর `+` button-এ browser-এর নিজের page-ই আসবে।
+- Chrome, Edge আর Brave-এর private window-তে LaunchTab খোলে না। Dia কোন window private সেটা জানায় না, তাই সেখানে খোলে।
+
+মুছতে চাইলে Mac-এ:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Mosp-TM/launchtab_extentsion/main/install.sh | bash -s uninstall
+```
+
+Windows-এ:
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Mosp-TM/launchtab_extentsion/main/install.ps1))) uninstall
+```
 
 ## যা যা আছে
 

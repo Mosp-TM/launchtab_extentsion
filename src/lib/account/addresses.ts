@@ -1,4 +1,4 @@
-// The helper in dia/ serves this page and passes calls under API on to
+// The helper (helper/) serves this page and passes calls under API on to
 // AbabilX. Loaded in Chrome as an extension it has no fixed way back from the sign-in page, so
 // it offers no account (ababilx/ACCOUNT_WALLET.md 1f).
 const HELPER = "http://127.0.0.1:47823";
